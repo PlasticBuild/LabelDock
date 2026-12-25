@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' version '8.7.3' }
+
+android {
+    namespace 'com.plasticbuild.pb40print'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'dev.plasticbuild.labeldock'
+        minSdk 31
+        targetSdk 34
+        versionCode 1
+        versionName '0.1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main {
+        manifest.srcFile 'src/AndroidManifest.xml'
+        java.srcDirs = ['src', 'pb/src']
+        res.srcDirs = ['src/res', 'pb/res']
+        assets.srcDirs = ['src/assets']
+    }
+    sourceSets.test.java.srcDirs = ['checks']
+    testOptions.unitTests.includeAndroidResources = true
+    testOptions.unitTests.all { jvmArgs "--add-opens=java.base/java.io=ALL-UNNAMED" }
+}
+
+dependencies {
+    implementation 'com.google.zxing:core:3.5.3'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}

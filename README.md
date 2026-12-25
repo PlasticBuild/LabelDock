@@ -1,0 +1,58 @@
+# LabelDock
+
+Design small labels and print shipping PDFs from one Android app. LabelDock connects directly to the Phomemo D30 and the PeriPage PB40 over Bluetooth. Only the **PB40** appears in Android’s print menu.
+
+**0.1.0 · Android 12+ · 203 dpi · Hardware testing pending**
+
+<p>
+  <img src="docs/home.png" width="31%" alt="Choose a printer and paper in LabelDock">
+  <img src="docs/pb40.png" width="31%" alt="PB40 label editor with a 4 by 6 inch label">
+  <img src="docs/pdf.png" width="31%" alt="Review a shipping PDF before sending it">
+</p>
+
+## Choose your printer
+
+| | Phomemo D30 | PeriPage PB40 |
+|---|---|---|
+| Connection | Bluetooth Low Energy | Paired Classic Bluetooth |
+| Design and print in LabelDock | Yes | Yes |
+| Paper | Adjustable length and printable height, initially 40 × 12 mm | 4 × 6 in, 100 × 150 mm, 4 × 4 in, 3 × 2 in, 2 × 1 in |
+| Shipping PDF review | — | Smart crop, manual crop, full page, auto rotation and quarter turns |
+| Android print service | — | Optional |
+
+**D30.** Turn on the printer and disconnect other printing apps. Choose **Design a D30 label** and allow Nearby devices. On first use, keep only the desired D30 powered on. Tap the connection status to reconnect or forget the printer. The D30 confirms the transfer only. Check the first physical label before printing multiple copies.
+
+**PB40.** Pair the Classic Bluetooth device whose name starts with `PPG_PB40_` in Android settings. Skip the device ending in `-LE`. Choose the loaded paper size on the home screen. Design a label or open a PDF. Confirm the printer when sending. Direct printing works with the Android print service disabled.
+
+## Shipping PDFs
+
+Tap **Open shipping PDF**, or use **Share** or **Open with** from another app. Use an unlocked PDF up to 100 MB. Smart crop removes blank margins and auto rotation chooses a fit. Android 15 and newer can also use embedded PDF text to help orient the label. For a label next to instructions or a receipt, choose **Manual crop** and draw or adjust the rectangle. Review all pages before sending. Direct printing sends every page once. Untouched pages in manual mode print in full.
+
+To print from another app’s **Print** command, open **PB40 print service** and enable **LabelDock · PB40 Print Service** in Android Printing. Select the PB40 and matching paper. Use **More options** for crop and rotation. Allow notifications to reopen waiting jobs or return to the service screen. If the standalone PB40 service is also enabled, disable one to avoid duplicate printer entries.
+
+## Editor
+
+Both printers use the same tools. Drag the preview to move content. Tap the paper size for stock and copies. Swipe the tool rows for additional controls.
+
+- Text, alignment, fonts, wrapping, curves, icons, date and time, frames, lines and shapes
+- QR codes, QR with text, Code 128, EAN-13, pictures, captions and simple tables
+- CSV or XLSX cell insertion, scanning from a picture, dictation and PNG export
+- Saved projects shared between printers, separate formatting defaults and selectable editor themes
+
+Opening a saved project on the other printer adapts it to the current paper. Review the fit before printing or saving changes.
+
+## Installation and privacy
+
+LabelDock installs separately as `dev.plasticbuild.labeldock`. Existing standalone projects and preferences stay in their original apps. This build has no internet permission and no standalone D30 updater. Dictation uses the phone’s speech service. Projects are stored locally. Imported PDFs use private temporary files that are removed on return from review. Old abandoned copies are pruned on later launches.
+
+## Build and test
+
+Use JDK 17, Android SDK 35 and Gradle 8.9. Open the project in Android Studio or run the following from the project root with the SDK configured.
+
+```sh
+gradle testDebugUnitTest assembleDebug
+```
+
+The debug APK is under `build/outputs/apk/debug/`. The optional two-page PDF integration test uses Poppler’s `pdftoppm` on the test host because Robolectric lacks Android’s native PDF decoder. The app itself uses Android PdfRenderer. Test device pairing, a single label on each printer, barcode readability, and Android system printing before relying on a production label. Release signing material is kept outside the repository.
+
+Based on PlasticBuild’s Phomemo D30 Label Printer 0.3.0 and PB40 Print Service 0.3.1. Barcode support uses ZXing Core 3.5.3 under the [Apache 2.0 license](src/assets/ZXing-License.txt).

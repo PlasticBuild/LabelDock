@@ -1,0 +1,43 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-feature android:name="android.hardware.bluetooth" android:required="true"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <application android:label="@string/app_name" android:theme="@style/AppTheme"
+            android:allowBackup="false" android:usesCleartextTraffic="false" android:icon="@drawable/labeldock">
+        <activity android:name="com.plasticbuild.pb40print.Home" android:exported="true"
+                android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/pdf"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/pdf"/>
+            </intent-filter>
+        </activity>
+        <activity android:name="dev.plasticbuild.label.Label" android:exported="false"
+                android:windowSoftInputMode="adjustResize"
+                android:configChanges="screenSize|orientation|smallestScreenSize|keyboardHidden"/>
+        <activity android:name="com.plasticbuild.pb40print.SetupActivity"
+                android:exported="true" android:label="@string/service_name"/>
+        <activity android:name="com.plasticbuild.pb40print.OptionsActivity" android:exported="true"
+                android:label="Crop and rotation" android:theme="@style/OptionsTheme"/>
+        <activity android:name="com.plasticbuild.pb40print.CropActivity" android:exported="false"
+                android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden"/>
+        <service android:name="com.plasticbuild.pb40print.LabelPrintService" android:exported="true"
+                android:label="@string/service_name" android:icon="@drawable/ic_printer"
+                android:permission="android.permission.BIND_PRINT_SERVICE">
+            <intent-filter>
+                <action android:name="android.printservice.PrintService"/>
+            </intent-filter>
+            <meta-data android:name="android.printservice" android:resource="@xml/print_service"/>
+        </service>
+    </application>
+</manifest>
