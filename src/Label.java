@@ -26,7 +26,7 @@ public class Label extends DockActivity {
   Design design = new Design();
   Design.Result result;
   final Deque<Design> undo = new ArrayDeque<>(), redo = new ArrayDeque<>();
-  Button state, send, dimensions, back, forward;
+  Button state, quantity, send, dimensions, back, forward;
   EditText input;
   Paper preview;
   LinearLayout body, tools;
@@ -391,6 +391,7 @@ public class Label extends DockActivity {
     footer.setPadding(dp(10), dp(6), dp(10), dp(8));
     button(footer, "Save", 1, this::save);
     button(footer, "Open", 1, this::open);
+    quantity = button(footer, "Copies", 1.45f, this::chooseCopies);
     send =
         button(
             footer,
@@ -705,19 +706,7 @@ public class Label extends DockActivity {
           choice(r, "Printable height", HEIGHT, units(heights));
         }
         r = row();
-        button(
-            r,
-            copies == 1 ? "1 copy" : copies + " copies",
-            1,
-            () ->
-                select(
-                    "Copies",
-                    "1 2 3 4 5 6 7 8 9 10".split(" "),
-                    i -> {
-                      copies = i + 1;
-                      refresh();
-                      panel(7);
-                    }));
+        button(r, "Copies · " + copies, 1, this::chooseCopies);
         if (!pb40) caption(tools, "Use 40 × 12 mm for 1.57 × 0.47 inch labels.");
       }
     }
@@ -901,6 +890,26 @@ public class Label extends DockActivity {
         });
   }
 
+  void chooseCopies() {
+    if (!quantity.isEnabled()) return;
+    NumberPicker picker = new NumberPicker(this);
+    picker.setMinValue(1);
+    picker.setMaxValue(99);
+    picker.setWrapSelectorWheel(false);
+    picker.setValue(copies);
+    new AlertDialog.Builder(this)
+        .setTitle("Copies")
+        .setView(picker)
+        .setNegativeButton("Cancel", null)
+        .setPositiveButton("Set", (dialog, which) -> {
+          picker.clearFocus();
+          copies = picker.getValue();
+          refresh();
+          if (current == 7) panel(7);
+        })
+        .show();
+  }
+
   void refresh() {
     result = design.render(imported);
     preview.image = result.bitmap;
@@ -922,6 +931,8 @@ public class Label extends DockActivity {
     back.setAlpha(back.isEnabled() ? 1 : .32f);
     forward.setAlpha(forward.isEnabled() ? 1 : .32f);
     boolean ok = result.printable && !sending();
+    quantity.setText("Copies\n" + copies);
+    quantity.setEnabled(!sending());
     send.setEnabled(ok);
     color(send, ok ? accent : tint, ok ? bg : muted);
     send.setText(sending() ? "Sending…" : copies == 1 ? "Print label" : "Print × " + copies);

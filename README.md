@@ -4,6 +4,8 @@ Design small labels and print shipping PDFs from one Android app. LabelDock conn
 
 **[Download LabelDock.apk](https://github.com/PlasticBuild/LabelDock/releases/latest/download/LabelDock.apk)** · [Release notes](https://github.com/PlasticBuild/LabelDock/releases) · [Report a problem](https://github.com/PlasticBuild/LabelDock/issues)
 
+**Printing duplicates** · Tap **Copies** beside **Print**, choose 1–99 and tap **Set**. Check the count on the Print button before printing. For a new design, try one physical label first.
+
 Android 12+ · 203 dpi · Independent project · Hardware testing pending
 
 <p>
@@ -34,7 +36,7 @@ To print from another app’s **Print** command, open **PB40 print service** and
 
 ## Editor
 
-Both printers use the same tools. Drag the preview to move content. Tap the paper size for stock and copies. Swipe the tool rows for additional controls.
+Both printers use the same tools. Drag the preview to move content. Tap the paper size for stock. Swipe the tool rows for additional controls.
 
 - Text, alignment, fonts, wrapping, curves, icons, date and time, frames, lines and shapes
 - QR codes, QR with text, Code 128, EAN-13, pictures, captions and simple tables

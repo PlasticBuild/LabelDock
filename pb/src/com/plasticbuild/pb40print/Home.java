@@ -93,7 +93,7 @@ public final class Home extends DockActivity {
     }
 
     private void showSettings() {
-        new AlertDialog.Builder(this).setTitle("LabelDock 0.2.1")
+        new AlertDialog.Builder(this).setTitle("LabelDock 0.2.2")
                 .setItems(new String[] {
                     "Appearance   ·   " + appearance.name(),
                     "Accent color",
