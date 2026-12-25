@@ -1,7 +1,8 @@
 package com.plasticbuild.pb40print;
 
 import android.Manifest;
-import android.app.Activity;
+import dev.plasticbuild.label.DockActivity;
+import dev.plasticbuild.label.Appearance;
 import android.bluetooth.BluetoothDevice;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -14,7 +15,7 @@ import android.widget.TextView;
 import java.io.IOException;
 import java.util.List;
 
-public final class SetupActivity extends Activity {
+public final class SetupActivity extends DockActivity {
     private LinearLayout panel;
     private TextView connection;
     private LinearLayout queue;

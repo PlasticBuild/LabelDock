@@ -2,7 +2,9 @@
 
 Design small labels and print shipping PDFs from one Android app. LabelDock connects directly to the Phomemo D30 and the PeriPage PB40 over Bluetooth. Only the **PB40** appears in Android’s print menu.
 
-**0.1.0 · Android 12+ · 203 dpi · Hardware testing pending**
+**[Download LabelDock.apk](https://github.com/PlasticBuild/LabelDock/releases/latest/download/LabelDock.apk)** · [Release notes](https://github.com/PlasticBuild/LabelDock/releases) · [Report a problem](https://github.com/PlasticBuild/LabelDock/issues)
+
+Android 12+ · 203 dpi · Independent project · Hardware testing pending
 
 <p>
   <img src="docs/home.png" width="31%" alt="Choose a printer and paper in LabelDock">
@@ -41,9 +43,27 @@ Both printers use the same tools. Drag the preview to move content. Tap the pape
 
 Opening a saved project on the other printer adapts it to the current paper. Review the fit before printing or saving changes.
 
-## Installation and privacy
+## Appearance
 
-LabelDock installs separately as `dev.plasticbuild.labeldock`. Existing standalone projects and preferences stay in their original apps. This build has no internet permission and no standalone D30 updater. Dictation uses the phone’s speech service. Projects are stored locally. Imported PDFs use private temporary files that are removed on return from review. Old abandoned copies are pruned on later launches.
+Tap the gear on the home screen or in either editor. Choose **System**, **Dark**, **Light** or **AMOLED black**. Standard dark uses charcoal surfaces. AMOLED uses pure black for the background and cards. The preview paper stays white in every mode.
+
+Choose **Accent color** for nine presets or enter a six-digit hex value. LabelDock adjusts brightness to maintain contrast. Your selection applies across both printers, shipping PDF review and print service settings.
+
+<p>
+  <img src="docs/dark.png" width="31%" alt="Standard dark home screen">
+  <img src="docs/amoled.png" width="31%" alt="AMOLED home screen with an orange accent">
+  <img src="docs/pb40-black.png" width="31%" alt="AMOLED shipping label editor with white paper">
+</p>
+
+## Installation and updates
+
+**Upgrading from 0.1.0?** Install the latest APK over the existing app once. Starting with 0.2.0, LabelDock checks the latest stable GitHub release when you open the home screen, at most once per day. The home-screen gear includes **Check for updates** and **Daily GitHub checks**.
+
+LabelDock asks before downloading. The app verifies the release URL, file size, SHA-256 digest, package name, newer build number, version and signing certificate. Android may ask you to allow installation from this source and always handles confirmation. Save your work before updating.
+
+## Privacy
+
+LabelDock installs separately as `dev.plasticbuild.labeldock`. Existing standalone projects and preferences stay in their original apps. The updater contacts GitHub for release information and approved downloads. GitHub receives the request and your network address. LabelDock sends no label content or printer identifiers to GitHub. Dictation uses the phone’s speech service. Projects are stored locally. Imported PDFs use private temporary files that are removed on return from review. Old abandoned copies are pruned on later launches.
 
 ## Build and test
 
@@ -52,6 +72,8 @@ Use JDK 17, Android SDK 35 and Gradle 8.9. Open the project in Android Studio or
 ```sh
 gradle testDebugUnitTest assembleDebug
 ```
+
+For future updates, publish a stable release tagged `vX.Y.Z` with a matching version name, a higher version code and a signed `LabelDock.apk` release asset. Keep the same signing key.
 
 The debug APK is under `build/outputs/apk/debug/`. The optional two-page PDF integration test uses Poppler’s `pdftoppm` on the test host because Robolectric lacks Android’s native PDF decoder. The app itself uses Android PdfRenderer. Test device pairing, a single label on each printer, barcode readability, and Android system printing before relying on a production label. Release signing material is kept outside the repository.
 

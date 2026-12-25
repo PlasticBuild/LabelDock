@@ -16,7 +16,7 @@ import com.plasticbuild.pb40print.Stock;
 import java.util.*;
 import java.util.function.IntConsumer;
 
-public class Label extends Activity {
+public class Label extends DockActivity {
   SharedPreferences prefs;
   Printer printer;
   boolean pb40;
@@ -90,7 +90,7 @@ public class Label extends Activity {
   void color(Button b, int fill, int text) {
     b.setBackground(
         new RippleDrawable(
-            android.content.res.ColorStateList.valueOf(0x4058ac9a), box(fill), box(Color.WHITE)));
+            android.content.res.ColorStateList.valueOf((accent & 0xffffff) | 0x40000000), box(fill), box(Color.WHITE)));
     b.setTextColor(text);
   }
 
@@ -282,47 +282,14 @@ public class Label extends Activity {
     projects = new Projects(this);
     imports = new Imports(this, this::insertText, this::setPicture, this::setFont);
     imported = Imports.savedFont(this);
-    int mode = prefs.getInt("theme", 0);
-    dark =
-        mode == 3
-            || mode == 1
-            || (mode == 0 && (getResources().getConfiguration().uiMode & 48) == 32);
-    setTheme(
-        dark
-            ? android.R.style.Theme_Material_NoActionBar
-            : android.R.style.Theme_Material_Light_NoActionBar);
-    bg = dark ? 0xff101716 : 0xffeff4f2;
-    surface = dark ? 0xff1b2524 : Color.WHITE;
-    tile = dark ? 0xff293534 : 0xffeff4f2;
-    ink = dark ? 0xfff0f8f6 : 0xff152d28;
-    muted = dark ? 0xffa7bcb7 : 0xff526b65;
-    accent = dark ? 0xff67e0bd : 0xff006854;
-    tint = dark ? 0xff193f36 : 0xffd2f2e7;
-    if (mode == 3) {
-      bg = surface = Color.BLACK;
-      tile = 0xff161616;
-      ink = Color.WHITE;
-      muted = 0xffbbbbbb;
-    }
-    if (prefs.contains("accent") || mode == 3) {
-      accent = readable(prefs.getInt("accent", accent));
-      if (mode != 3) {
-        bg = mix(dark ? 0xff111111 : 0xfffafafa, accent, .04f);
-        surface = dark ? mix(0xff1a1a1a, accent, .035f) : Color.WHITE;
-        tile = mix(dark ? 0xff282828 : 0xfff5f5f5, accent, .05f);
-        ink = dark ? 0xfffafafa : 0xff202020;
-        muted = dark ? 0xffbbbbbb : 0xff595959;
-      }
-      tint = mix(surface, accent, dark ? .14f : .10f);
-    }
-    getWindow().setStatusBarColor(bg);
-    getWindow().setNavigationBarColor(surface);
-    getWindow()
-        .getDecorView()
-        .setSystemUiVisibility(
-            dark
-                ? 0
-                : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+    dark = appearance.dark;
+    bg = appearance.bg;
+    surface = appearance.surface;
+    tile = appearance.tile;
+    ink = appearance.ink;
+    muted = appearance.muted;
+    accent = appearance.accent;
+    tint = appearance.tint;
     String prefix = pb40 ? "pb40.s" : "d30.s";
     for (int i = 0; i < N; i++) design.s[i] = prefs.getInt(prefix + i, design.s[i]);
     if (design.s[STOCK] != stock + 1) design.s[X] = design.s[Y] = design.s[SIZE] = 0;
@@ -473,124 +440,31 @@ public class Label extends Activity {
           .show();
   }
 
-  int mix(int a, int b, float t) {
-    return Color.rgb(
-        Math.round(Color.red(a) * (1 - t) + Color.red(b) * t),
-        Math.round(Color.green(a) * (1 - t) + Color.green(b) * t),
-        Math.round(Color.blue(a) * (1 - t) + Color.blue(b) * t));
-  }
-
-  int readable(int c) {
-    for (int i = 0; i < 24 && (dark ? Color.luminance(c) < .41 : Color.luminance(c) > .135); i++)
-      c = mix(c, dark ? Color.WHITE : Color.BLACK, .08f);
-    return c;
-  }
-
-  void palette() {
-    LinearLayout pane = column();
-    pane.setPadding(dp(20), 0, dp(20), 0);
-    EditText custom = new EditText(this);
-    custom.setSingleLine(true);
-    custom.setHint("#RRGGBB");
-    TextView sample = caption(pane, "Accent preview");
-    sample.setGravity(Gravity.CENTER);
-    sample.setTextColor(bg);
-    String[] names = {"Green", "Orange", "Blue", "Red", "Purple", "Pink", "Gold", "Teal", "Indigo"};
-    String[] colors = {
-      "18C598", "FF831A", "398BFF", "F43840", "AC59EF", "F84B9A", "F9C322", "00B7CA", "6871FF"
-    };
-    LinearLayout r = null;
-    for (int i = 0; i < names.length; i++) {
-      if (i % 3 == 0) r = row(pane);
-      String hex = "#" + colors[i];
-      Button b = button(r, names[i], 1, () -> custom.setText(hex));
-      color(b, readable(Color.parseColor(hex)), bg);
-    }
-    caption(pane, "Custom hex color · brightness adjusts for contrast");
-    pane.addView(custom);
-    custom.addTextChangedListener(
-        new TextWatcher() {
-          public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
-
-          public void onTextChanged(CharSequence s, int a, int b, int c) {}
-
-          public void afterTextChanged(Editable s) {
-            String hex = s.toString().trim();
-            if (hex.matches("#?[a-fA-F0-9]{6}"))
-              sample.setBackground(box(readable(Color.parseColor("#" + hex.replace("#", "")))));
-          }
-        });
-    custom.setText(
-        String.format(Locale.ROOT, "#%06X", prefs.getInt("accent", 0xff18c598) & 0xffffff));
-    ScrollView scroll = new ScrollView(this);
-    scroll.addView(pane);
-    AlertDialog dialog =
-        new AlertDialog.Builder(this)
-            .setTitle("Accent color")
-            .setView(scroll)
-            .setNegativeButton("Cancel", null)
-            .setNeutralButton(
-                "Default",
-                (d, i) -> {
-                  if (!sending()) {
-                    prefs.edit().remove("accent").apply();
-                    recreate();
-                  } else toast("Finish printing first");
-                })
-            .setPositiveButton("Apply", null)
-            .show();
-    dialog
-        .getButton(-1)
-        .setOnClickListener(
-            v -> {
-              String hex = custom.getText().toString().trim();
-              if (!hex.matches("#?[a-fA-F0-9]{6}")) {
-                custom.setError("Enter six hex digits");
-                return;
-              }
-              if (sending()) {
-                toast("Finish printing first");
-                return;
-              }
-              prefs.edit().putInt("accent", Color.parseColor("#" + hex.replace("#", ""))).apply();
-              dialog.dismiss();
-              recreate();
-            });
-  }
-
   float trayPosition;
 
   void settings() {
-    String[] names = {"System", "Dark", "Light", "AMOLED black"};
     select(
         "LabelDock",
         new String[] {
-          "Appearance   ·   " + names[prefs.getInt("theme", 0)],
+          "Appearance   ·   " + appearance.name(),
           "Paper and copies",
           "About and privacy",
           "Accent color"
         },
         i -> {
-          if (i == 0)
-            select(
-                "Appearance",
-                names,
-                j -> {
-                  if (sending()) {
-                    toast("Finish printing first");
-                    return;
-                  }
-                  prefs.edit().putInt("theme", j).apply();
-                  recreate();
-                });
+          if ((i == 0 || i == 3) && sending()) {
+            toast("Finish printing first");
+            return;
+          }
+          if (i == 0) appearance.choose(this);
           if (i == 1) panel(7);
-          if (i == 3) palette();
+          if (i == 3) appearance.palette(this);
           if (i == 2)
             new AlertDialog.Builder(this)
                 .setTitle("LabelDock")
                 .setMessage(
                     "Phomemo D30 and PeriPage PB40  ·  203 dpi\n\n"
-                        + "Designs and Bluetooth printing stay local. Dictation uses your phone’s"
+                        + "Designs and Bluetooth printing stay local. Update checks contact GitHub. Change update settings on the home screen. Dictation uses your phone’s"
                         + " speech service.\n\n"
                         + "Codes use ZXing © ZXing authors, Apache 2.0.")
                 .setPositiveButton("OK", null)

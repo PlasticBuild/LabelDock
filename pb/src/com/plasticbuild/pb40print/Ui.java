@@ -1,6 +1,8 @@
 package com.plasticbuild.pb40print;
 
 import android.app.Activity;
+import dev.plasticbuild.label.DockActivity;
+import dev.plasticbuild.label.Appearance;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -15,15 +17,14 @@ import android.widget.Spinner;
 import android.widget.TextView;
 
 final class Ui {
-    static final int TEXT = 0xff192c25;
-    static final int MUTED = 0xff496158;
-    static final int ACCENT = 0xff006857;
-    static final int BACKGROUND = 0xfff5f8f6;
+    static Appearance colors(View view) {
+        return ((DockActivity)view.getContext()).appearance;
+    }
 
     static LinearLayout screen(Activity activity, boolean scroll) {
         LinearLayout panel = new LinearLayout(activity);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setBackgroundColor(BACKGROUND);
+        panel.setBackgroundColor(colors(panel).bg);
         int side = dp(panel, 20);
         panel.setPadding(side, side, side, side);
         if (scroll) {
@@ -39,7 +40,7 @@ final class Ui {
 
     static TextView text(LinearLayout panel, String value, int size, boolean heading) {
         TextView view = new TextView(panel.getContext());
-        view.setTextColor(heading ? TEXT : MUTED);
+        view.setTextColor(heading ? colors(panel).ink : colors(panel).muted);
         view.setTextSize(size);
         view.setText(value);
         if (heading) view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
@@ -58,13 +59,13 @@ final class Ui {
         view.setAllCaps(false);
         view.setTextSize(15);
         view.setGravity(Gravity.CENTER);
-        view.setTextColor(primary ? Color.WHITE : ACCENT);
+        view.setTextColor(primary ? colors(panel).bg : colors(panel).accent);
         int padding = dp(view, 12);
         view.setPadding(padding, 0, padding, 0);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(primary ? ACCENT : 0xffe4efe9);
+        bg.setColor(primary ? colors(panel).accent : colors(panel).tint);
         bg.setCornerRadius(dp(view, 12));
-        view.setBackground(new RippleDrawable(ColorStateList.valueOf(0x26006857), bg, null));
+        view.setBackground(new RippleDrawable(ColorStateList.valueOf(0x26000000 | (colors(panel).accent & 0xffffff)), bg, null));
         view.setMinHeight(dp(view, 48));
         view.setOnClickListener(v -> action.run());
         LinearLayout.LayoutParams layout = panel.getOrientation() == LinearLayout.HORIZONTAL

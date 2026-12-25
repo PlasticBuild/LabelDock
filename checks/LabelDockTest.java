@@ -47,6 +47,7 @@ public class LabelDockTest {
     @Test public void homeRoutes() throws Exception {
         try (org.robolectric.android.controller.ActivityController<Home> ctrl = Robolectric.buildActivity(Home.class)) {
             Home home = ctrl.get();
+            home.getSharedPreferences("updates",0).edit().putLong("checked",System.currentTimeMillis()).apply();
             home.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
             ctrl.setup();
             snapshot(home,"home");

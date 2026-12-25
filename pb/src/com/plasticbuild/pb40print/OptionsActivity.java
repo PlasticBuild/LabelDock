@@ -1,6 +1,7 @@
 package com.plasticbuild.pb40print;
 
-import android.app.Activity;
+import dev.plasticbuild.label.DockActivity;
+import dev.plasticbuild.label.Appearance;
 import android.content.Intent;
 import android.os.Bundle;
 import android.print.PrintJobInfo;
@@ -8,7 +9,8 @@ import android.printservice.PrintService;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 
-public final class OptionsActivity extends Activity {
+public final class OptionsActivity extends DockActivity {
+    @Override protected boolean dialogWindow() { return true; }
     private Spinner crop;
     private Spinner rotation;
 

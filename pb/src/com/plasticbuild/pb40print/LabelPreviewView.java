@@ -7,6 +7,7 @@ import android.graphics.RectF;
 import android.view.View;
 
 final class LabelPreviewView extends View {
+    private final int background;
     private final int[] size;
     private final RectF bounds = new RectF();
     private Bitmap image;
@@ -15,6 +16,7 @@ final class LabelPreviewView extends View {
     LabelPreviewView(Context context, int[] size) {
         super(context);
         this.size = size;
+        background = Ui.colors(this).tile;
         setContentDescription("Live preview of the edited thermal label");
     }
 
@@ -26,7 +28,7 @@ final class LabelPreviewView extends View {
     }
 
     @Override protected void onDraw(Canvas canvas) {
-        canvas.drawColor(0xffe4efe9);
+        canvas.drawColor(background);
         if (image == null) return;
         float inset = Ui.dp(this, 8);
         float scale = Math.min((getWidth() - 2 * inset) / size[0], (getHeight() - 2 * inset) / size[1]);

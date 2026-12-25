@@ -1,6 +1,7 @@
 package com.plasticbuild.pb40print;
 
-import android.app.Activity;
+import dev.plasticbuild.label.DockActivity;
+import dev.plasticbuild.label.Appearance;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -28,7 +29,7 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public final class CropActivity extends Activity {
+public final class CropActivity extends DockActivity {
     private static final String PDF_PATH = "pb40.directPdf";
     private static final String STOCK = "pb40.directStock";
     private final ExecutorService render = Executors.newSingleThreadExecutor();
@@ -318,6 +319,7 @@ public final class CropActivity extends Activity {
         interface Listener { void changed(RectF crop); }
 
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        private final Appearance colors;
         private final RectF image = new RectF();
         private boolean editable;
         private final Listener listener;
@@ -330,6 +332,7 @@ public final class CropActivity extends Activity {
 
         CropView(Context context, boolean editable, Listener listener) {
             super(context);
+            colors = Ui.colors(this);
             this.editable = editable;
             this.listener = listener;
             setContentDescription(editable ? "PDF page with adjustable crop box" : "Original PDF page");
@@ -353,7 +356,7 @@ public final class CropActivity extends Activity {
 
         @Override protected void onDraw(Canvas canvas) {
             super.onDraw(canvas);
-            canvas.drawColor(0xffe4efe9);
+            canvas.drawColor(colors.tile);
             if (bitmap == null) return;
             float padding = Ui.dp(this, 10);
             float scale = Math.min((getWidth() - 2 * padding) / bitmap.getWidth(),
@@ -370,9 +373,9 @@ public final class CropActivity extends Activity {
             int save = canvas.save();
             canvas.clipRect(image);
             canvas.clipOutRect(box);
-            canvas.drawColor(0x77002319);
+            canvas.drawColor(0x77000000);
             canvas.restoreToCount(save);
-            paint.setColor(Ui.ACCENT);
+            paint.setColor(colors.accent);
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(Ui.dp(this, 2));
             canvas.drawRect(box, paint);

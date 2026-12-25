@@ -1,6 +1,7 @@
 package com.plasticbuild.pb40print;
 
-import android.app.Activity;
+import dev.plasticbuild.label.DockActivity;
+import dev.plasticbuild.label.Appearance;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Canvas;
@@ -16,6 +17,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 import dev.plasticbuild.label.Label;
+import dev.plasticbuild.label.Updates;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -23,9 +25,11 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /** The launcher also receives PDF Open with and Share requests. */
-public final class Home extends Activity {
+public final class Home extends DockActivity {
     private static final int PICK_PDF = 71;
     private static final int REVIEW = 72;
+    private Updates updates;
+    private boolean resumed, reviewing;
     private int stock;
     private TextView paper;
     private TextView pdf;
@@ -35,11 +39,21 @@ public final class Home extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        updates = new Updates(this);
         stock = getPreferences(0).getInt("stock", 0);
         if (state != null && state.getString("current") != null) current = new File(state.getString("current"));
         LinearLayout panel = Ui.screen(this, true);
         Ui.space(panel, 6);
-        TextView brand = Ui.text(panel, "LabelDock", 34, true);
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        panel.addView(header, -1, -2);
+        TextView brand = Ui.text(header, "LabelDock", 34, true);
+        brand.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
+        TextView gear = Ui.button(header, "⚙︎", false, this::showSettings);
+        gear.setContentDescription("Settings");
+        gear.setTextSize(24);
+        gear.setPadding(0,0,0,0);
+        gear.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(gear,48),Ui.dp(gear,48)));
         brand.setTypeface(Typeface.DEFAULT_BOLD);
         brand.setLetterSpacing(-.035f);
         Ui.text(panel, "Choose a printer to get started.", 16, false);
@@ -78,11 +92,40 @@ public final class Home extends Activity {
             if (!f.equals(current) && System.currentTimeMillis() - f.lastModified() > 86400000L) f.delete();
     }
 
+    private void showSettings() {
+        new AlertDialog.Builder(this).setTitle("LabelDock 0.2.0")
+                .setItems(new String[] {
+                    "Appearance   ·   " + appearance.name(),
+                    "Accent color",
+                    "Check for updates",
+                    "Daily GitHub checks   ·   " + (updates.automatic() ? "On" : "Off"),
+                    "About and privacy"
+                }, (dialog, choice) -> {
+                    switch (choice) {
+                        case 0: appearance.choose(this); break;
+                        case 1: appearance.palette(this); break;
+                        case 2: updates.check(); break;
+                        case 3:
+                            updates.setAutomatic(!updates.automatic());
+                            Toast.makeText(this, updates.automatic() ? "Daily checks on" : "Daily checks off",
+                                    Toast.LENGTH_SHORT).show();
+                            break;
+                        case 4:
+                            new AlertDialog.Builder(this).setTitle("About LabelDock")
+                                    .setMessage("Your labels and printer details stay on this phone. Dictation uses your phone’s speech service.\n\n"
+                                        + "Update checks contact GitHub for stable releases from PlasticBuild/LabelDock. Downloads require your approval. Android confirms installation.\n\n"
+                                        + "Barcode support uses ZXing under Apache 2.0.")
+                                    .setPositiveButton("OK", null).show();
+                    }
+                }).show();
+    }
+
     private String paperTitle() {
         return "Paper    " + Stock.NAMES[stock] + "    ▾";
     }
 
     private void paperDialog(Uri incoming) {
+        if (incoming != null) reviewing = true;
         new AlertDialog.Builder(this).setTitle(incoming == null ? "PB40 paper size" : "Open PDF on PB40")
                 .setSingleChoiceItems(Stock.NAMES, stock, null)
                 .setPositiveButton(incoming == null ? "Apply" : "Review PDF", (d, i) -> {
@@ -90,7 +133,10 @@ public final class Home extends Activity {
                     getPreferences(0).edit().putInt("stock", stock).apply();
                     paper.setText(paperTitle());
                     if (incoming != null) openPdf(incoming);
-                }).setNegativeButton("Cancel", null).show();
+                }).setNegativeButton("Cancel", null)
+                .setOnDismissListener(d -> {
+                    if (incoming != null && pdf.isEnabled()) resumeChecks();
+                }).show();
     }
 
     private void edit(int size) {
@@ -104,8 +150,8 @@ public final class Home extends Activity {
         card.setPadding(padding, padding, padding, padding);
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(Ui.dp(card, 22));
-        bg.setColor(Color.WHITE);
-        bg.setStroke(Ui.dp(card, 1), 0xffdae8e0);
+        bg.setColor(appearance.surface);
+        bg.setStroke(Ui.dp(card, 1), appearance.outline);
         card.setBackground(bg);
         parent.addView(card, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout heading = new LinearLayout(this);
@@ -116,7 +162,7 @@ public final class Home extends Activity {
         heading.addView(names, new LinearLayout.LayoutParams(0, -2, 1));
         TextView type = Ui.text(names, shipping ? "SHIPPING" : "SMALL LABELS", 12, true);
         type.setLetterSpacing(.12f);
-        type.setTextColor(Ui.ACCENT);
+        type.setTextColor(appearance.accent);
         Ui.space(names, 3);
         Ui.text(names, shipping ? "PeriPage PB40" : "Phomemo D30", 22, true);
         heading.addView(new PrinterArt(shipping), Ui.dp(card, 82), Ui.dp(card, 68));
@@ -140,14 +186,15 @@ public final class Home extends Activity {
 
         @Override protected void onDraw(Canvas c) {
             c.scale(getWidth() / 82f, getHeight() / 68f);
-            int dark = 0xff104e45, mint = 0xff99e4c0;
+            int dark = Appearance.mix(Color.BLACK,appearance.accent,appearance.dark ? .39f : .72f);
+            int mint = Appearance.mix(Color.WHITE,appearance.accent,appearance.dark ? .66f : .37f);
             if (shipping) {
-                block(c, 0xffcee8dc, 6, 48, 77, 55, 4);
+                block(c, appearance.outline, 6, 48, 77, 55, 4);
                 block(c, dark, 6, 14, 77, 51, 9);
-                block(c, 0xff368978, 6, 8, 77, 32, 9);
+                block(c, Appearance.mix(dark,mint,.33f), 6, 8, 77, 32, 9);
                 block(c, mint, 33, 16, 50, 20, 2);
-                block(c, 0xff082d28, 15, 36, 68, 42, 3);
-                block(c, 0xffcaefd9, 21, 39, 62, 65, 1);
+                block(c, Appearance.mix(Color.BLACK,dark,.6f), 15, 36, 68, 42, 3);
+                block(c, Appearance.mix(Color.WHITE,mint,.58f), 21, 39, 62, 65, 1);
                 block(c, dark, 25, 43, 42, 45, 1);
                 block(c, dark, 25, 47, 37, 49, 1);
                 block(c, dark, 50, 43, 57, 49, 1);
@@ -158,7 +205,7 @@ public final class Home extends Activity {
                 block(c, mint, 13, 3, 55, 61, 12);
                 block(c, dark, 26, 12, 42, 16, 2);
                 block(c, dark, 44, 21, 49, 48, 2);
-                block(c, 0xffe5f6e7, 47, 24, 80, 45, 2);
+                block(c, Appearance.mix(Color.WHITE,mint,.33f), 47, 24, 80, 45, 2);
                 block(c, dark, 52, 29, 76, 32, 1);
                 block(c, dark, 52, 36, 69, 39, 1);
                 block(c, dark, 27, 43, 36, 52, 5);
@@ -178,6 +225,8 @@ public final class Home extends Activity {
             Toast.makeText(this, "Choose a PDF from Files.", Toast.LENGTH_LONG).show();
             return;
         }
+        reviewing = true;
+        updates.onPause();
         pdf.setEnabled(false);
         pdf.setText("Opening PDF…");
         final int selected = stock;
@@ -208,6 +257,7 @@ public final class Home extends Activity {
                 pdf.setEnabled(true);
                 pdf.setText("Open shipping PDF");
                 if (ready == null) {
+                    resumeChecks();
                     Toast.makeText(this, "Choose a readable, unlocked PDF up to 100 MB.", Toast.LENGTH_LONG).show();
                     return;
                 }
@@ -229,6 +279,7 @@ public final class Home extends Activity {
         if (request == REVIEW && current != null) {
             current.delete();
             current = null;
+            resumeChecks();
         }
     }
 
@@ -237,13 +288,27 @@ public final class Home extends Activity {
         settings.setText(pending > 0 ? "PB40 print service  ·  Review (" + pending + ")" : "PB40 print service");
     }
 
+    private void resumeChecks() {
+        reviewing = false;
+        if (resumed && !isFinishing() && !isDestroyed()) updates.onResume();
+    }
+
+    @Override protected void onDestroy() {
+        updates.close();
+        super.onDestroy();
+    }
+
     @Override protected void onResume() {
         super.onResume();
+        resumed = true;
+        if (!reviewing && appearance.matches(this)) updates.onResume();
         LabelPrintService.queueListener = queueChanged;
         updateQueue();
     }
 
     @Override protected void onPause() {
+        resumed = false;
+        updates.onPause();
         if (LabelPrintService.queueListener == queueChanged) LabelPrintService.queueListener = null;
         super.onPause();
     }
