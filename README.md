@@ -43,6 +43,12 @@ Both printers use the same tools. Drag the preview to move content. Tap the pape
 
 Opening a saved project on the other printer adapts it to the current paper. Review the fit before printing or saving changes.
 
+## Android print queue
+
+After the PB40 acknowledges every page and copy, the service records the Android job ID. If Android returns the same job, the service finishes the queue entry without reconnecting or printing again. It keeps the last 128 receipts locally. These contain job identifiers and timestamps only.
+
+If a label already came out and an old error notification remains, tap **Cancel**. Use **Restart** only after checking the roll. To intentionally print another copy, submit a new job. If you use LabelDock and the standalone service on the same phone, enable just one PB40 print service in Android settings.
+
 ## Appearance
 
 Tap the gear on the home screen or in either editor. Choose **System**, **Dark**, **Light** or **AMOLED black**. Standard dark uses charcoal surfaces. AMOLED uses pure black for the background and cards. The preview paper stays white in every mode.
@@ -77,4 +83,4 @@ For future updates, publish a stable release tagged `vX.Y.Z` with a matching ver
 
 The debug APK is under `build/outputs/apk/debug/`. The optional two-page PDF integration test uses Poppler’s `pdftoppm` on the test host because Robolectric lacks Android’s native PDF decoder. The app itself uses Android PdfRenderer. Test device pairing, a single label on each printer, barcode readability, and Android system printing before relying on a production label. Release signing material is kept outside the repository.
 
-Based on PlasticBuild’s Phomemo D30 Label Printer 0.3.0 and PB40 Print Service 0.3.1. Barcode support uses ZXing Core 3.5.3 under the [Apache 2.0 license](src/assets/ZXing-License.txt).
+Based on PlasticBuild’s Phomemo D30 Label Printer 0.3.0 and PB40 Print Service 0.3.2. Barcode support uses ZXing Core 3.5.3 under the [Apache 2.0 license](src/assets/ZXing-License.txt).
