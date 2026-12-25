@@ -86,3 +86,7 @@ For future updates, publish a stable release tagged `vX.Y.Z` with a matching ver
 The debug APK is under `build/outputs/apk/debug/`. The optional two-page PDF integration test uses Poppler’s `pdftoppm` on the test host because Robolectric lacks Android’s native PDF decoder. The app itself uses Android PdfRenderer. Test device pairing, a single label on each printer, barcode readability, and Android system printing before relying on a production label. Release signing material is kept outside the repository.
 
 Based on PlasticBuild’s Phomemo D30 Label Printer 0.3.0 and PB40 Print Service 0.3.2. Barcode support uses ZXing Core 3.5.3 under the [Apache 2.0 license](src/assets/ZXing-License.txt).
+
+## License
+
+The [PlasticBuild Source-Available License 1.0](LICENSE) permits free personal and internal business use. You may share original or modified versions for free with corresponding source, attribution and the same license. Selling either version, including in a paid bundle, requires separate written permission. Third-party materials retain their own terms.
